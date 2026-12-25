@@ -5,7 +5,7 @@
 # On Debian/Ubuntu: apt install libecj-java proguard-cli
 set -e
 cd "$(dirname "$0")"
-VERSION=${VERSION:-1.1.1}
+VERSION=${VERSION:-1.1.3}
 LIB=${LIB:-$HOME/lib}
 ECJ=${ECJ:-/usr/share/java/eclipse-ecj-3.16.0.jar}
 PROGUARD=${PROGUARD:-/usr/share/java/proguard.jar}
