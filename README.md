@@ -1,5 +1,5 @@
 # Symbian Messenger
-
+<img src="docs/screenshots/messenger-icon-1024.png" alt="Icon" width="128">
 Facebook Messenger client for Symbian s60v3. Utilizing a local gateway server and a J2ME app on the phone.
 
 ![The chat list](docs/screenshots/chats.png) ![A chat](docs/screenshots/chat.png)
