@@ -17,7 +17,7 @@ Nokia phone  <--Wi-Fi-->  gateway  <-->  Synapse  <-->  mautrix-meta  <-->  Mess
 ##  Server Setup Instructions (for fresh Debian 13)
 You need:
 
-- A 64-bit computer with Debian or Ubuntu (i used a fresh install of **Debian 13**), 2 GB of memory or more, and
+- A 64-bit Intel or AMD computer with Debian or Ubuntu (i used a fresh install of **Debian 13**), 2 GB of memory or more, and
   a user with `sudo` rights. (If freshly installing debian, choose only "SSH server" and "standard system utilities").
 - A fixed address for it in your network. Set a DHCP reservation in your router.
 - A 2.4 GHz Wi-Fi network with WPA2 for the phone. The phone can't join 5 GHz or WPA3-only networks.
@@ -281,7 +281,7 @@ sudo python3 /opt/nokiagw/nokiagw.py show-key
 ```
 
 Test it from your PC: open `http://SERVER-ADDRESS:8090/` in a browser, enter the key and press **Load chats**.
-When that works, [install the app on the phone](../README.md#install-it-on-the-phone).
+When that works, [install the app on the phone](../README.md#2-install-the-app-on-the-phone).
 
 ## Security
 
