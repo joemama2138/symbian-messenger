@@ -1,37 +1,37 @@
-# Setting up the server
 
-The server is any computer that stays on at home: an old laptop, a mini PC or a
-virtual machine. It runs three programs that pass messages along:
+
+## The server
+The server doesn't have to be too powerful. The more efficient the better. (For my setup i used an old laptop with 8Gb ram and a 4-core cpu)
+
+The communication diagram
 
 ```
 Nokia phone  <--Wi-Fi-->  gateway  <-->  Synapse  <-->  mautrix-meta  <-->  Messenger
                          port 8090     port 8008       port 29319
 ```
-
 - **Synapse** is a Matrix server. It stores the chats.
-- **mautrix-meta** is the bridge that logs in to Messenger.
-- **The gateway** (`gateway/nokiagw.py`) turns all that into small plain-text replies a 2008 phone can handle.
+- **mautrix-meta** is the bridge to messenger.
+- **The gateway** (`gateway/nokiagw.py`) sends the chats and operations to the phone via plain text over http.
 
-## Before you start
 
+##  Server Setup Instructions (for fresh Debian 13)
 You need:
 
-- A 64-bit Intel or AMD computer with **Debian 13** or a recent Ubuntu LTS, 2 GB of memory or more, and
-  a user who can use `sudo`. When installing Debian, choose only "SSH server" and "standard system utilities".
+- A 64-bit computer with Debian or Ubuntu (i used a fresh install of **Debian 13**), 2 GB of memory or more, and
+  a user with `sudo` rights. (If freshly installing debian, choose only "SSH server" and "standard system utilities").
 - A fixed address for it in your network. Set a DHCP reservation in your router.
 - A 2.4 GHz Wi-Fi network with WPA2 for the phone. The phone can't join 5 GHz or WPA3-only networks.
 - A PC with a browser, for logging in to Messenger once.
 
 **About your Messenger account.** The bridge is unofficial. Meta may ask for a captcha or a password reset, or
-lock the account, and a permanent ban is possible. Turn on two-factor authentication first, and consider
-testing with a second account you already have. Your login and chats will be stored on this server, so
-give it a good password.
+lock the account, and a permanent ban is possible. **Turn on two-factor authentication** first, and consider
+testing with a second account you already have. Your login and chats will be stored on this server,
+**give it a good password**.
 
 Run the steps below on the server, for example over SSH, **in one terminal window from step 1 to step 5**, because
 later steps use values set in earlier ones. Go one block at a time and stop if you see an error.
 
 If the server is a laptop that should run with its lid closed:
-
 <!-- lid -->
 ```bash
 sudo mkdir -p /etc/systemd/logind.conf.d
@@ -320,5 +320,3 @@ Synapse updates together with the rest of the system: `sudo apt update && sudo a
 | Groups can't be renamed or left | Check the settings in step 3, then restart the bridge. |
 | Videos don't convert | `sudo apt install ffmpeg` |
 | Photos load slowly, or don't zoom | `sudo apt install python3-pil && sudo systemctl restart nokiagw` |
-
-Remove names, messages and long tokens from logs before you post them anywhere.
