@@ -7,6 +7,7 @@ import javax.microedition.lcdui.Image;
 
 /** Shows one chat. Messages are wrapped into lines once and scrolled by line. */
 final class MsgView extends Screen {
+    private static final int PAUSE = 15 * 60;   // seconds after which the time is shown again
     private static final int PAD = 6;
     private static final int BOX_LINES = 3; // most lines the typing box grows to
     private static final int FRAME = 5;     // room around a photo for the selection
@@ -190,7 +191,12 @@ final class MsgView extends Screen {
                 selected = m;                // the list was loaded again
             }
             m.first = lines.size();
-            line(m, 'n');
+            Msg before = i == 0 ? null : (Msg) msgs.elementAt(i - 1);
+            if (before == null || before.kind != m.kind || !before.sender.equals(m.sender)) {
+                line(m, 'n');
+            } else if (m.time - before.time > PAUSE) {
+                line(m, 't');                // the name is above already
+            }
             if (m.quote != null) {
                 line(m.quote, 'q');
             }
@@ -201,7 +207,8 @@ final class MsgView extends Screen {
                 }
             }
             for (int k = 0; k < m.body.length; k++) {
-                line(m.body[k], m.kind);
+                // Without a line above it, a gap keeps it apart from the message before.
+                line(m.body[k], lines.size() > m.first ? m.kind : m.kind == 'i' ? 'I' : m.kind == 'o' ? 'O' : m.kind);
             }
             if (m.reactions.length > 0) {
                 line(m, 'r');
@@ -516,10 +523,15 @@ final class MsgView extends Screen {
                 Emoji.drawRow(g, font, ((Msg) lines.elementAt(i)).reactions, PAD + 2, y, lineH, w - 8);
                 continue;
             }
-            boolean head = current != null && i == current.first;
+            boolean head = current != null && i == current.first && (kind == 'n' || kind == 't');
             if (head) {
                 g.setColor(Prefs.colour(Prefs.ACCENT));
                 g.fillRect(0, y, w - 4, lineH);
+            }
+            if (kind == 't') {
+                g.setColor(head ? 0xFFFFFF : Prefs.colour(Prefs.FAINT));
+                g.drawString(((Msg) lines.elementAt(i)).when.trim(), PAD, y, Graphics.TOP | Graphics.LEFT);
+                continue;
             }
             if (kind == 'n') {
                 Msg m = (Msg) lines.elementAt(i);
@@ -539,9 +551,10 @@ final class MsgView extends Screen {
                 g.drawString((String) lines.elementAt(i), PAD + 6, y, Graphics.TOP | Graphics.LEFT);
                 continue;
             }
-            if (kind == 'i' || kind == 'o') {
-                g.setColor(kind == 'i' ? Prefs.colour(Prefs.INCOMING) : Prefs.colour(Prefs.OUTGOING));
-                g.fillRect(0, y, w - 4, lineH);
+            boolean gap = kind == 'I' || kind == 'O';
+            if (gap || kind == 'i' || kind == 'o') {
+                g.setColor(Prefs.colour(kind == 'i' || kind == 'I' ? Prefs.INCOMING : Prefs.OUTGOING));
+                g.fillRect(0, gap ? y + 2 : y, w - 4, gap ? lineH - 2 : lineH);
             }
             g.setColor(kind == 'h' || kind == 's' ? Prefs.colour(Prefs.FAINT) : Prefs.colour(Prefs.TEXT));
             g.drawString((String) lines.elementAt(i), PAD, y, Graphics.TOP | Graphics.LEFT);
@@ -550,6 +563,7 @@ final class MsgView extends Screen {
             int y = (current.first - top) * lineH;
             int end = y + current.rows * lineH;
             g.setColor(Prefs.colour(Prefs.ACCENT));
+            g.fillRect(0, y, w - 4, 2);
             g.fillRect(0, y, 3, end - y);
             g.fillRect(w - 7, y, 3, end - y);
             g.fillRect(0, end - 2, w - 4, 2);

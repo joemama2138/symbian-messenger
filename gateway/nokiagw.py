@@ -1141,14 +1141,13 @@ class Gateway:
                     lambda: room.state.get(("m.room.avatar", ""), {}).get("url") == url)
 
     def leave(self, room):
-        """A note, empty when the bridge has confirmed it."""
         try:
             self.change(room, "m.room.member", self.me, {"membership": "leave"},
                         lambda: room.id not in self.rooms)
-        except Unsure:                   # out of the room, so its answer may be out of sight
-            return ("You left the group. If it comes back into the list, Messenger was not told: "
-                    "then switch on bridge_matrix_leave on the server.")
-        return ""
+        except Unsure:
+            # If Messenger refuses, the bridge says so and you stay in the room. So being out
+            # of it means that it worked, unless bridge_matrix_leave is off.
+            log("left a group. If it comes back, switch on bridge_matrix_leave in the bridge")
 
     def member(self, person):
         return "@facebook_%s:%s" % (person, self.domain)
@@ -1483,7 +1482,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise Refused(400, "bad", "not a JPEG or PNG picture")
             self.gw.set_group_photo(room, body, info)
         elif what == "leave":
-            note = self.gw.leave(room)
+            self.gw.leave(room)
         elif what == "add":
             note = self.gw.add_members(room, self.persons(body))
         elif what in ("remove", "admin", "member"):
