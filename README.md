@@ -65,10 +65,11 @@ and a 16-digit key.
 
 ## 2. Install the app on the phone
 
-* The app is unsigned thus phone may treat is at not safe. Enable installing all apps in Symbian's app manager. (if still refuses to install hack the phone)
+* The app is unsigned, so the phone may treat it as not safe. Enable installing all apps in Symbian's app manager. (if it still refuses to install, hack the phone)
+
 * The app is J2ME midlet and on Symbian may display annoying prompts when accesing/reading user data or network, its better to do the java permission hack and allow everytime in the app manager.
 
-To install the app just download the latest **.jar** release and transfer it to the phone. Then follow the installation process.
+To install the app, download the **.jar** file from the [latest release](https://github.com/joemama2138/symbian-messenger/releases/latest) and transfer it to the phone. Then follow the installation process. At the first start, type the gateway address and the 16-digit key, and choose **Save and test**.
 
 If updating install over the previous version and select to keep the app files so you dont have to type the 16-digit key or the gateway ip again.
 ## Using it
