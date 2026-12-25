@@ -64,6 +64,7 @@ Follow **[docs/SERVER.md](docs/SERVER.md)**. At the end you have the server's ad
 and a 16-digit key.
 
 ## 2. Install the app on the phone
+THE PHONE MUST HAVE WLAN
 
 * The app is unsigned, so the phone may treat it as not safe. Enable installing all apps in Symbian's app manager. (if it still refuses to install, hack the phone)
 
