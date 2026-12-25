@@ -1,49 +1,76 @@
 # Symbian Messenger
 
-Facebook Messenger on a Nokia E66, in 2026. A Java ME app for the phone, and a small gateway that runs on a
-computer at home and connects it to Messenger through Matrix.
+Facebook Messenger client for Symbian s60v3. Utilizing a local gateway server and a J2ME app on the phone.
 
 ![The chat list](docs/screenshots/chats.png) ![A chat](docs/screenshots/chat.png)
 
 This is an unofficial hobby project. It is not affiliated with or endorsed by Meta or Nokia.
 
-## What it can do
 
-- One-to-one and group chats, with earlier messages, live updates, profile pictures and read receipts
-- Replies, reactions and unsending
-- Its own T9 typing in Polish and English, which learns new words. The phone's own editor is one key away.
-- Photos: small in the chat, full quality with zoom when opened
-- Videos: converted on the server so that the phone can play them, in the app or in RealPlayer
-- Starting chats and groups, renaming groups, changing their photo, adding and removing people, leaving
-- Full screen, with light and dark colours
+## What works
 
-It can't make calls or play voice messages, and it can't make anyone a group admin.
+* ✅ Chats
+    * Starting new chats
 
-## What you need
+* ✅ Group chats
+    * Leaving 
+    * Creating 
+    * Removing members
+    * Adding members
+    * Renaming
 
-- **A phone.** It was made for and used on the **Nokia E66** (Symbian S60 3rd Edition FP1, 240x320 screen).
-  Other phones with Java MIDP 2.0, CLDC 1.1 and Wi-Fi may work, but nobody has tried them yet.
-- **A computer that stays on**, with Debian or Ubuntu.
-- **A Messenger account.** Meta doesn't support this kind of access and could lock the account. Please read
-  [the note about accounts](docs/SERVER.md#before-you-start) first.
+* ✅ Receiving and sending videos and photos
 
-## 1. Set up the server
+* ✅ Profile pictures and groupchat pictures
+
+* ✅ Reacting and replying to messages (18 reactions)
+
+* ✅ Unsending messages
+
+
+
+## What doesnt work
+
+* ❌ Calls
+
+* ❌ Nicknames
+
+* ❌ Sending stickers
+
+* ❌ Playing GIFs (only static image is visible)
+## Features
+
+- App color options
+- Polish and English T9 dictionary
+- Custom media picker
+
+
+## The server
+The server doesn't have to be too powerful. The more efficient the better. (For my setup i used an old laptop with 8Gb ram and a 4-core cpu)
+
+The communication diagram
+
+```
+Nokia phone  <--Wi-Fi-->  gateway  <-->  Synapse  <-->  mautrix-meta  <-->  Messenger
+                         port 8090     port 8008       port 29319
+```
+- **Synapse** is a Matrix server. It stores the chats.
+- **mautrix-meta** is the bridge to messenger.
+- **The gateway** (`gateway/nokiagw.py`) sends the chats and operations to the phone via plain text over http.
+## The setup
+### 1. Set up the server
 
 Follow **[docs/SERVER.md](docs/SERVER.md)**. At the end you have the server's address, such as `192.168.1.10:8090`,
 and a 16-digit key.
 
-<a id="install-it-on-the-phone"></a>
-## 2. Install it on the phone
+## 2. Install the app on the phone
 
-1. Download [`install/NokiaMessenger.jar`](install/NokiaMessenger.jar) and send it to the phone by Bluetooth or USB.
-2. Open it on the phone and accept the warning that the app is untrusted. It appears because the app isn't signed.
-3. In **Menu > Installations > App. mgr.**, highlight Messenger and choose **Options > Settings**. Set the access point to your
-   Wi-Fi, and network access and reading user data to "Ask first time". Otherwise the phone may ask again and again.
-4. Start Messenger, type the gateway address with its port and the 16-digit key, and choose **Save and test**.
-5. When both steps say OK, choose **Open chats**.
+* The app is unsigned thus phone may treat is at not safe. Enable installing all apps in Symbian's app manager. (if still refuses to install hack the phone)
+* The app is J2ME midlet and on Symbian may display annoying prompts when accesing/reading user data or network, its better to do the java permission hack and allow everytime in the app manager.
 
-To update later, install the new JAR over the old one and keep the app's data.
+To install the app just download the latest **.jar** release and transfer it to the phone. Then follow the installation process.
 
+If updating install over the previous version and select to keep the app files so you dont have to type the 16-digit key or the gateway ip again.
 ## Using it
 
 | Key | In a chat |
@@ -63,13 +90,11 @@ To update later, install the new JAR over the old one and keep the app's data.
 
 Other choices, such as colours, text size, alerts, read receipts and the T9 language, are in the **Settings** of the chat list.
 **Settings > Speed report** shows what takes long on your phone.
-
 ## Privacy
 
 The phone only talks to your own gateway, and your Messenger login stays on the server. The Wi-Fi traffic between phone and
 gateway is **not encrypted** beyond your Wi-Fi password, so use it at home only and never open its port to the internet.
 Photos are sent as they are, including any location the camera saved in them.
-
 ## Building the app
 
 You need a JDK, ecj 3.16, ProGuard 6 and three API jars. On Debian or Ubuntu:
@@ -91,8 +116,8 @@ Then run `app/build.sh`. The result is in `app/dist`. To have your own address f
 | `gateway/` | The gateway, one Python file with no required libraries. The protocol is described at its top. |
 | `docs/` | The server guide |
 | `install/` | The app, ready to install |
-
-## Licence
+## License
 
 The code is under the [MIT licence](LICENSE). The emoji pictures and the T9 dictionaries come from other projects and keep
 their own licences, see [THIRD-PARTY.md](THIRD-PARTY.md).
+
