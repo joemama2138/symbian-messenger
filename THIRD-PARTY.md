@@ -1,6 +1,6 @@
 # Material from other projects
 
-The MIT licence of this repository does not cover the files below. They are also inside `install/NokiaMessenger.jar`.
+The MIT licence of this repository does not cover the files below. They are also inside the app in `install/`.
 
 ## Emoji pictures
 
