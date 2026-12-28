@@ -382,7 +382,7 @@ public final class App extends MIDlet implements CommandListener {
 
     private void showSetup() {
         setup = new Form("Connection");
-        addressField = new TextField("Gateway address", address, 60, TextField.ANY);
+        addressField = new TextField("Gateway address", address, 100, TextField.ANY);
         // PHONENUMBER gives digit keys and, unlike NUMERIC, keeps leading zeros.
         keyField = new TextField("Key (16 digits)", key, 24, TextField.PHONENUMBER);
         setup.append(addressField);
@@ -397,6 +397,8 @@ public final class App extends MIDlet implements CommandListener {
         String a = addressField.getString().trim();
         if (a.toLowerCase().startsWith("http://")) {
             a = a.substring(7);
+        } else if (a.toLowerCase().startsWith("https://")) {
+            a = "https://" + a.substring(8);
         }
         while (a.endsWith("/")) {
             a = a.substring(0, a.length() - 1);
@@ -409,7 +411,7 @@ public final class App extends MIDlet implements CommandListener {
             }
         }
         if (a.length() == 0) {
-            alert("Enter the gateway address, for example 192.168.1.10:8090", setup);
+            alert("Enter the gateway address, for example 192.168.1.10:8090 or https://name.duckdns.org", setup);
             return;
         }
         if (digits.length() != 16) {
@@ -441,7 +443,9 @@ public final class App extends MIDlet implements CommandListener {
 
             void work() throws Exception {
                 Net.Request r = n.raw("/", null, null, 30);
-                gateway = r.data != null && new String(r.data, "UTF-8").indexOf("Nokia gateway") >= 0;
+                String page = r.data == null ? "" : new String(r.data, "UTF-8");
+                // From outside, the gateway answers a wrong key like this. Step 2 explains it.
+                gateway = page.indexOf("Nokia gateway") >= 0 || r.code == 403 || r.code == 429;
             }
 
             void done() {
@@ -456,7 +460,8 @@ public final class App extends MIDlet implements CommandListener {
 
             void failed() {
                 f.append("FAILED: " + error + "\n");
-                f.append("Is the phone on the same Wi-Fi as the server?\n" + phoneInfo());
+                f.append((n.secure() ? "Is the phone online, and the server on?\n"
+                        : "Is the phone on the same Wi-Fi as the server?\n") + phoneInfo());
             }
         }.start();
     }

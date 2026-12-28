@@ -95,7 +95,8 @@ Other choices, such as colours, text size, alerts, read receipts and the T9 lang
 ## Privacy
 
 The phone only talks to your own gateway, and your Messenger login stays on the server. The Wi-Fi traffic between phone and
-gateway is **not encrypted** beyond your Wi-Fi password, so use it at home only and never open its port to the internet.
+gateway is **not encrypted** beyond your Wi-Fi password, so never open its port to the internet. To use the app away from home,
+add HTTPS as in **[docs/REMOTE.md](docs/REMOTE.md)**.
 Photos are sent as they are, including any location the camera saved in them.
 ## Building the app
 

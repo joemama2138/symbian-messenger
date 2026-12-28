@@ -8,15 +8,22 @@ import java.util.Vector;
 import javax.microedition.io.Connector;
 import javax.microedition.io.HttpConnection;
 
-/** HTTP requests to the gateway. The protocol is described in nokiagw.py. */
+/** HTTP or HTTPS requests to the gateway. The protocol is described in nokiagw.py. */
 final class Net {
+    /** Larger writes break in the TLS mod for the phone, see docs/REMOTE.md. */
+    static final int PIECE = 2048;
+
     private final String base;
     private final String key;
     private boolean worked;   // false until the first reply: prompts may be open
 
     Net(String address, String key) {
-        this.base = "http://" + address;
+        this.base = address.startsWith("https://") ? address : "http://" + address;
         this.key = key;
+    }
+
+    boolean secure() {
+        return base.startsWith("https://");
     }
 
     /** The whole address of a path of the gateway, for another program. */
@@ -93,7 +100,10 @@ final class Net {
             throw (SecurityException) r.error;
         }
         if (r.error != null && r.code <= 0) {
-            throw new IOException(describe(r.error));
+            String why = describe(r.error);
+            // The TLS mod gives this error when it does not trust the certificate.
+            throw new IOException(secure() && why.endsWith("Native Error-5")
+                    ? "The phone does not trust the server's certificate. Is the phone's date right?" : why);
         }
         worked = true;
         return r;
@@ -139,7 +149,9 @@ final class Net {
                     c.setRequestProperty("Content-Type", "application/octet-stream");
                     c.setRequestProperty("Content-Length", String.valueOf(body.length));
                     out = c.openOutputStream();
-                    out.write(body);
+                    for (int at = 0; at < body.length; at += PIECE) {
+                        out.write(body, at, Math.min(PIECE, body.length - at));
+                    }
                     out.close();        // no flush(): that would switch to chunked encoding
                     out = null;
                 }

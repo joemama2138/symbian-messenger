@@ -200,7 +200,7 @@ final class Files {
             to.setRequestProperty("Content-Length", String.valueOf(size));
             in = c.openInputStream();
             out = to.openOutputStream();
-            byte[] b = new byte[4096];
+            byte[] b = new byte[Net.PIECE];
             int sent = 0;
             int n;
             while (sent < size && (n = in.read(b, 0, Math.min(b.length, size - sent))) > 0) {
