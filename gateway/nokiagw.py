@@ -6,6 +6,9 @@ Standard library only. Commands:
   nokiagw.py show-key   print the secret key the phone must send
   nokiagw.py run        run the gateway (systemd does this)
 
+Speaks only to the home network. From outside, the phone comes through a web
+server on this computer that adds HTTPS, see docs/REMOTE.md.
+
 PROTOCOL
   Every request except GET / needs the header  X-Key: <key>.
   Every reply is UTF-8 text with a Content-Length. Lines end in \\n and fields
@@ -1291,9 +1294,8 @@ class Handler(BaseHTTPRequestHandler):
     def handle_any(self, method):
         try:
             url = urllib.parse.urlsplit(self.path)
-            if not ipaddress.ip_address(self.client_address[0]).is_private:
-                raise Refused(403, "key", "home network only")
-            if (method, url.path) == ("GET", "/"):
+            self.visitor = self.find_visitor()
+            if (method, url.path) == ("GET", "/") and self.visitor.is_private:
                 self.reply(200, PAGE.encode(), "text/html; charset=utf-8", [
                     ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; "
                      "script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'")])
@@ -1345,9 +1347,27 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             self.close_connection = True
 
+    def find_visitor(self):
+        """The address a request really comes from. Only the HTTPS server on this computer is
+        believed when it names another one, and only through it may that be on the internet."""
+        peer = ipaddress.ip_address(self.client_address[0])
+        named = self.headers.get_all("X-Forwarded-For")
+        if peer.is_loopback and named:
+            try:                                  # the last one was added by that server
+                return ipaddress.ip_address(named[-1].split(",")[-1].strip())
+            except ValueError:
+                raise Refused(400, "bad", "X-Forwarded-For is invalid") from None
+        if not peer.is_private:
+            raise Refused(403, "key", "home network only")
+        return peer
+
     def check_key(self):
-        addr, now = self.client_address[0], time.monotonic()
+        addr, now = self.visitor, time.monotonic()
+        if addr.version == 6:                     # one visitor has a whole /64
+            addr = ipaddress.ip_network((addr, 64), strict=False)
         with self.failures_lock:
+            for old in [a for a, times in self.failures.items() if now - times[-1] >= 60]:
+                del self.failures[old]
             recent = [t for t in self.failures.get(addr, []) if now - t < 60]
             if len(recent) >= 10:
                 raise Refused(429, "slow", "too many wrong keys, wait a minute")

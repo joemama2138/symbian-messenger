@@ -382,7 +382,7 @@ public final class App extends MIDlet implements CommandListener {
 
     private void showSetup() {
         setup = new Form("Connection");
-        addressField = new TextField("Gateway address", address, 60, TextField.ANY);
+        addressField = new TextField("Gateway address", address, 100, TextField.ANY);
         // PHONENUMBER gives digit keys and, unlike NUMERIC, keeps leading zeros.
         keyField = new TextField("Key (16 digits)", key, 24, TextField.PHONENUMBER);
         setup.append(addressField);
@@ -397,6 +397,8 @@ public final class App extends MIDlet implements CommandListener {
         String a = addressField.getString().trim();
         if (a.toLowerCase().startsWith("http://")) {
             a = a.substring(7);
+        } else if (a.toLowerCase().startsWith("https://")) {
+            a = "https://" + a.substring(8);
         }
         while (a.endsWith("/")) {
             a = a.substring(0, a.length() - 1);
@@ -409,7 +411,7 @@ public final class App extends MIDlet implements CommandListener {
             }
         }
         if (a.length() == 0) {
-            alert("Enter the gateway address, for example 192.168.1.10:8090", setup);
+            alert("Enter the gateway address, for example 192.168.1.10:8090 or https://name.duckdns.org", setup);
             return;
         }
         if (digits.length() != 16) {

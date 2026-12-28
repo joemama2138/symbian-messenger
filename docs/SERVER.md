@@ -285,10 +285,9 @@ When that works, [install the app on the phone](../README.md#2-install-the-app-o
 
 ## Security
 
-- The phone can't do modern encryption, so **messages and the key travel unencrypted over your Wi-Fi**. Anyone who can
+- With an address like `192.168.1.10:8090`, **messages and the key travel unencrypted over your Wi-Fi**. Anyone who can
   capture traffic in your network could read them.
-- **Never forward port 8090 on your router.** The gateway refuses addresses from outside private networks, but it isn't
-  built to face the internet.
+- **Never forward port 8090 on your router.** To use the app away from home, follow [REMOTE.md](REMOTE.md), which adds HTTPS.
 - Don't share `/etc/nokiagw`, `/opt/mautrix-meta/config.yaml` or `/etc/matrix-synapse`. They hold passwords and tokens.
 
 ## Updating
