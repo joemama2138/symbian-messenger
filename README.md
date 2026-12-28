@@ -46,6 +46,7 @@ This is an unofficial hobby project. It is not affiliated with or endorsed by Me
 
 
 ## The server
+### If you have already set up the server and want to add external acces visit [docs/REMOTE.md](docs/REMOTE.md) for setting up remote acces over HTTPS!
 The server doesn't have to be too powerful. The more efficient the better. (For my setup i used an old laptop with 8Gb ram and a 4-core cpu)
 
 The communication diagram
