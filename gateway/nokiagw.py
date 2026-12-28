@@ -10,7 +10,7 @@ Speaks only to the home network. From outside, the phone comes through a web
 server on this computer that adds HTTPS, see docs/REMOTE.md.
 
 PROTOCOL
-  Every request except GET / needs the header  X-Key: <key>.
+  Every request needs the header  X-Key: <key>, except GET / at home.
   Every reply is UTF-8 text with a Content-Length. Lines end in \\n and fields
   are separated by a tab. Inside a field, \\\\ \\n \\t stand for backslash,
   newline and tab. The first line is "OK..." or "ERR<tab>code<tab>text".
@@ -1295,7 +1295,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             url = urllib.parse.urlsplit(self.path)
             self.visitor = self.find_visitor()
-            if (method, url.path) == ("GET", "/") and self.visitor.is_private:
+            if (method, url.path) == ("GET", "/"):
+                if not self.visitor.is_private:
+                    self.check_key()              # strangers don't learn what this is
                 self.reply(200, PAGE.encode(), "text/html; charset=utf-8", [
                     ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; "
                      "script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'")])

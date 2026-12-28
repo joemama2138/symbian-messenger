@@ -22,6 +22,10 @@ final class Net {
         this.key = key;
     }
 
+    boolean secure() {
+        return base.startsWith("https://");
+    }
+
     /** The whole address of a path of the gateway, for another program. */
     String address(String path) {
         return base + path;
@@ -98,7 +102,7 @@ final class Net {
         if (r.error != null && r.code <= 0) {
             String why = describe(r.error);
             // The TLS mod gives this error when it does not trust the certificate.
-            throw new IOException(base.startsWith("https://") && why.endsWith("Native Error-5")
+            throw new IOException(secure() && why.endsWith("Native Error-5")
                     ? "The phone does not trust the server's certificate. Is the phone's date right?" : why);
         }
         worked = true;

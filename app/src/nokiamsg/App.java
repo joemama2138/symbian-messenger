@@ -443,7 +443,9 @@ public final class App extends MIDlet implements CommandListener {
 
             void work() throws Exception {
                 Net.Request r = n.raw("/", null, null, 30);
-                gateway = r.data != null && new String(r.data, "UTF-8").indexOf("Nokia gateway") >= 0;
+                String page = r.data == null ? "" : new String(r.data, "UTF-8");
+                // From outside, the gateway answers a wrong key like this. Step 2 explains it.
+                gateway = page.indexOf("Nokia gateway") >= 0 || r.code == 403 || r.code == 429;
             }
 
             void done() {
@@ -458,7 +460,8 @@ public final class App extends MIDlet implements CommandListener {
 
             void failed() {
                 f.append("FAILED: " + error + "\n");
-                f.append("Is the phone on the same Wi-Fi as the server?\n" + phoneInfo());
+                f.append((n.secure() ? "Is the phone online, and the server on?\n"
+                        : "Is the phone on the same Wi-Fi as the server?\n") + phoneInfo());
             }
         }.start();
     }
