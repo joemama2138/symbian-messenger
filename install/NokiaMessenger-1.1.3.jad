@@ -1,9 +1,0 @@
-MIDlet-Name: Messenger
-MIDlet-Version: 1.1.3
-MIDlet-Vendor: Home
-MIDlet-1: Messenger, /icon.png, nokiamsg.App
-MIDlet-Icon: /icon.png
-MicroEdition-Configuration: CLDC-1.1
-MicroEdition-Profile: MIDP-2.0
-MIDlet-Jar-URL: NokiaMessenger-1.1.3.jar
-MIDlet-Jar-Size: 553169
