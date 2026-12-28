@@ -32,6 +32,9 @@ abstract class Screen extends Canvas {
 
     // ---------------------------------------------------------- for the screens
 
+    /** Room at the left of the top bar, where the phone paints its mobile data icon over the app. */
+    private static final int INDICATOR = 20;
+
     /** Paints everything between the two bars. */
     abstract void draw(Graphics g, int w, int h);
 
@@ -255,10 +258,10 @@ abstract class Screen extends Canvas {
         Font plain = Prefs.font(false);
         g.setColor(Prefs.colour(Prefs.HEAD));
         g.fillRect(0, 0, w, h);
-        int x = 2 * PAD;
+        int x = INDICATOR + 2 * PAD;
         Chat c = chat();
         if (c != null) {
-            paintPicture(g, c, c.small, 2, 2, pictureSize());
+            paintPicture(g, c, c.small, INDICATOR + 2, 2, pictureSize());
             x += pictureSize();
         }
         clock = Clock.now();
